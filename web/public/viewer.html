@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0b0d">
+<title>DaniLiv · transmissão</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="logo">Dani<span>Liv</span></div></header>
+<main>
+  <div class="stage" id="stage">
+    <video id="video" playsinline autoplay muted></video>
+    <div class="badge-pause hidden" id="badgePause">Transmissão pausada</div>
+    <div class="overlay" id="overlay">
+      <div class="spinner" id="spinner"></div>
+      <h2 id="overlayTitle">Conectando…</h2>
+      <p id="overlayText"></p>
+      <button class="primary hidden" id="retryBtn">Tentar de novo</button>
+    </div>
+  </div>
+  <div class="bar">
+    <span class="pill"><span class="dot" id="dot"></span><span id="statusText">Conectando</span></span>
+    <span class="pill" id="countPill">—</span>
+    <span class="pill" id="audioPill">🔇 sem áudio</span>
+    <button class="primary hidden" id="soundBtn">🔊 Ativar som</button>
+    <button id="muteBtn">Mudo</button>
+    <input type="range" id="volume" min="0" max="1" step="0.05" value="1" aria-label="Volume">
+    <button id="fsBtn">Tela cheia</button>
+  </div>
+</main>
+<footer>DaniLiv · feito por Tōryū</footer>
+<script src="/viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Blueprint opcional do Render. O serviço foi criado pela API no plano free.
+services:
+  - type: web
+    name: daniliv
+    runtime: node
+    plan: free
+    rootDir: web
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz

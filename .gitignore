@@ -1,0 +1,24 @@
+# saídas de build
+android/build/
+android/app/build/
+android/.gradle/
+android/.kotlin/
+*.apk
+*.aab
+release-artifacts/
+
+# configuração local
+android/local.properties
+.idea/
+*.iml
+
+# NUNCA versionar chaves ou senhas
+*.jks
+*.keystore
+keystore.properties
+secrets.properties
+.env
+
+# dependências
+web/node_modules/
+node_modules/
