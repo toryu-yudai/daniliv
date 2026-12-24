@@ -19,6 +19,15 @@ const ICE_SERVERS = [
   { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
   { urls: ['stun:stun.cloudflare.com:3478'] },
 ];
+// Opcional: TURN configurado só por variáveis de ambiente do servidor (credenciais nunca ficam no código).
+// Sem essas variáveis (caso atual em produção), só STUN é usado.
+if (process.env.TURN_URLS) {
+  ICE_SERVERS.push({
+    urls: process.env.TURN_URLS.split(',').map((s) => s.trim()).filter(Boolean),
+    username: process.env.TURN_USERNAME || '',
+    credential: process.env.TURN_CREDENTIAL || '',
+  });
+}
 
 /** @type {Map<string, Room>} */
 const rooms = new Map();
@@ -59,7 +68,7 @@ const server = http.createServer((req, res) => {
   const p = url.pathname;
   if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Método não permitido');
   if (p === '/healthz') return send(res, 200, JSON.stringify({ ok: true }), MIME['.json']);
-  if (p === '/api/ice') return send(res, 200, JSON.stringify({ iceServers: ICE_SERVERS, turn: false }), MIME['.json']);
+  if (p === '/api/ice') return send(res, 200, JSON.stringify({ iceServers: ICE_SERVERS, turn: ICE_SERVERS.some((s) => [].concat(s.urls).some((u) => u.startsWith('turn'))) }), MIME['.json']);
   if (p === '/' || p === '/index.html') return serveFile(res, 'index.html');
   if (p === '/viewer.js') return serveFile(res, 'viewer.js');
   if (p === '/style.css') return serveFile(res, 'style.css');
@@ -86,6 +95,7 @@ server.on('upgrade', (req, socket, head) => {
 });
 
 function jsend(ws, obj) {
+  if (process.env.TRACE) console.log('->', ws && ws.role, ws && (ws.viewerId || ''), JSON.stringify(obj).slice(0, 400));
   if (ws && ws.readyState === ws.OPEN) ws.send(JSON.stringify(obj));
 }
 
@@ -131,6 +141,7 @@ wss.on('connection', (ws) => {
   ws.on('message', (raw) => {
     let msg;
     try { msg = JSON.parse(raw.toString()); } catch { return jsend(ws, { type: 'error', error: 'json_invalido' }); }
+    if (process.env.TRACE) console.log('<-', ws.role, ws.viewerId || '', JSON.stringify(msg).slice(0, 400));
     if (!msg || typeof msg.type !== 'string') return;
 
     if (msg.type === 'ping') { ws.isAlive = true; return jsend(ws, { type: 'pong', t: msg.t }); }
